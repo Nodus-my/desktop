@@ -1,0 +1,33 @@
+{
+  "name": "@nodus-ai/desktop",
+  "version": "0.2.0-preview.0",
+  "description": "Connect MCP agents to explicitly authorized desktop workspaces over an embedded private network.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nodus-my/desktop.git"
+  },
+  "homepage": "https://github.com/Nodus-my/desktop#readme",
+  "bugs": "https://github.com/Nodus-my/desktop/issues",
+  "bin": {
+    "nodus-desktop": "npm/cli.cjs"
+  },
+  "files": [
+    "npm/cli.cjs",
+    "npm/bin/*",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "build:npm": "sh scripts/build-npm-package.sh",
+    "prepack": "npm run build:npm"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "preview"
+  }
+}

@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Test
+        run: go test ./...
+      - name: Build archives
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          go list -m all > dist/modules.txt
+          build() {
+            os="$1" arch="$2" ext="$3"
+            name="nodus-desktop_${VERSION#v}_${os}_${arch}"
+            mkdir -p "dist/$name"
+            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build \
+              -trimpath -ldflags "-s -w -X main.version=${VERSION#v}" \
+              -o "dist/$name/nodus-desktop$ext" ./cmd/nodus-desktop
+            cp LICENSE README.md THIRD_PARTY_NOTICES.md dist/modules.txt "dist/$name/"
+            if [ "$os" = windows ]; then
+              (cd dist && zip -qr "$name.zip" "$name")
+            else
+              tar -C dist -czf "dist/$name.tar.gz" "$name"
+            fi
+          }
+          build darwin arm64 ""
+          build darwin amd64 ""
+          build linux arm64 ""
+          build linux amd64 ""
+          build windows amd64 ".exe"
+          (cd dist && sha256sum *.tar.gz *.zip > SHA256SUMS)
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/SHA256SUMS

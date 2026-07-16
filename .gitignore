@@ -1,0 +1,5 @@
+/dist/
+/nodus-desktop
+/npm/bin/
+*.log
+.DS_Store
