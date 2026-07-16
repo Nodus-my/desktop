@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,8 +18,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
       - run: go test ./...
-      - run: npm publish --tag preview --access public
+      - name: Build npm tarball
+        run: |
+          npm pack
+          mv nodus-ai-desktop-*.tgz nodus-desktop.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: nodus-desktop.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+      - run: npm publish nodus-desktop.tgz --tag preview --access public --otp "$NPM_OTP"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_OTP: ${{ secrets.NPM_OTP }}
